@@ -21,18 +21,24 @@
       <plugin>
         <groupId>org.mmbase.maven</groupId>
         <artifactId>mmbase-maven-plugin</artifactId>
+        <!-- 2.0.2 can generate the remote classes for java 8 bridge interfaces -->
+        <version>2.0.2-SNAPSHOT</version>
+        <!-- plugin dependencies are not managed by mmbase-bom, so need versions -->
         <dependencies>
           <dependency>
             <groupId>org.mmbase</groupId>
             <artifactId>mmbase-bridge</artifactId>
+            <version>2.0-SNAPSHOT</version>
           </dependency>
           <dependency>
             <groupId>org.mmbase</groupId>
             <artifactId>mmbase-utils</artifactId>
+            <version>2.0.1-SNAPSHOT</version>
           </dependency>
           <dependency>
             <groupId>javax.servlet</groupId>
             <artifactId>servlet-api</artifactId>
+            <version>2.5</version>
           </dependency>
         </dependencies>
         <configuration>
@@ -82,11 +88,21 @@
 
       <plugin>
         <artifactId>maven-assembly-plugin</artifactId>
+        <dependencies>
+          <dependency>
+            <!-- provides assemblies/examples-assembly.xml (unchanged since 1.9.7) -->
+            <groupId>org.mmbase.maven</groupId>
+            <artifactId>assembly-descriptors</artifactId>
+            <version>1.9.7</version>
+          </dependency>
+        </dependencies>
         <configuration>
           <descriptors>
             <descriptor>assembly/client-skinny.xml</descriptor>
-            <descriptor>assemblies/examples-assembly.xml</descriptor>
           </descriptors>
+          <descriptorRefs>
+            <descriptorRef>examples-assembly</descriptorRef>
+          </descriptorRefs>
         </configuration>
         <executions>
           <execution>
@@ -99,6 +115,15 @@
         </executions>
       </plugin>
 
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- the client must work without core (see ClassPathTest) -->
+          <classpathDependencyExcludes>
+            <classpathDependencyExclude>org.mmbase:mmbase-core</classpathDependencyExclude>
+          </classpathDependencyExcludes>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
   <dependencies>
@@ -108,14 +133,41 @@
       <scope>provided</scope>
     </dependency>
 
-  <!--  <dependency>
+    <dependency>
+      <groupId>org.mmbase</groupId>
+      <artifactId>mmbase-bridge</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mmbase</groupId>
+      <artifactId>mmbase-utils</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <!-- for the server side (RemoteMMCI, RMIHandlerServlet). From mmbase/mmbase, so build that first -->
       <groupId>org.mmbase</groupId>
       <artifactId>mmbase-core</artifactId>
+      <version>2.0-SNAPSHOT</version>
       <scope>provided</scope>
-    </dependency>-->
+    </dependency>
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
+    </dependency>
+    <!-- the tests run tests of utils and bridge again, against the rmmci classes -->
+    <dependency>
+      <groupId>org.mmbase</groupId>
+      <artifactId>mmbase-utils</artifactId>
+      <classifier>tests</classifier>
+      <version>2.0.1-SNAPSHOT</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.mmbase</groupId>
+      <artifactId>mmbase-bridge</artifactId>
+      <classifier>tests</classifier>
+      <version>2.0-SNAPSHOT</version>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 
